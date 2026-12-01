@@ -210,4 +210,11 @@ export function syncOrderFromShipments(db, orderId) {
   const anyDispatched = orderShipments.some((s) => s.status === 'Dispatched');
 
   if (allDelivered) order.status = 'Delivered';
-  els
+  else if (anyReturned) order.status = 'Returned';
+  else if (anyReturnReq) order.status = 'Return Requested';
+  else if (anyFailed) order.status = 'Delivery Failed';
+  else if (anyDelayed) order.status = 'Delayed';
+  else if (anyOut) order.status = 'Out for Delivery';
+  else if (anyInTransit) order.status = 'In Transit';
+  else if (anyDispatched) order.status = 'Dispatched';
+}

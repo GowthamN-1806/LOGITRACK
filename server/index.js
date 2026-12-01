@@ -1152,4 +1152,32 @@ app.post('/api/dispatches/:id/release', authenticate, requireRole('admin'), (req
       });
     } else {
       shipment.driverId = null;
-      shipment.vehicleId
+      shipment.vehicleId = null;
+      shipment.status = 'Ready for Shipment';
+      shipment.trackingHistory.push({
+        status: 'Ready for Shipment',
+        timestamp: now,
+        note: `Dispatch ${target.id} released; awaiting reassignment`,
+      });
+    }
+    syncOrderFromShipments(db, shipment.orderId);
+  }
+
+  saveDb(db);
+  res.json({ ok: true, shipment });
+});
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DIST_PATH = path.resolve(__dirname, '../dist');
+if (fs.existsSync(DIST_PATH)) {
+  app.use(express.static(DIST_PATH));
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api/')) return next();
+    res.sendFile(path.join(DIST_PATH, 'index.html'));
+  });
+}
+
+app.listen(PORT, HOST, () => {
+  loadDb();
+  console.log(`LOGITRACK shared API server running on http://${HOST}:${PORT}`);
+});

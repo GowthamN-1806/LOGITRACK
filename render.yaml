@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: logitrack-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGIN
+        value: "*"
+      # For persistent JSON storage across redeploys on a paid Render plan,
+      # attach a Render Disk mounted at /var/data and set DB_PATH=/var/data/db.json
+      - key: DB_PATH
+        value: ./server/db.json
+
+  - type: web
+    name: logitrack-web
+    runtime: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: logitrack-api
+          property: hostport
